@@ -23,7 +23,15 @@ const cameraFeatures = [
    },
 ];
 
-export default function CameraFeature() {
+export default function CameraFeature({
+   iphone17ProId,
+}: {
+   iphone17ProId?: string;
+}) {
+   const productHref = iphone17ProId
+      ? `/products/${iphone17ProId}`
+      : '/products';
+
    return (
       <section className="relative flex w-full flex-col justify-center overflow-hidden bg-foreground pt-28 pb-12 lg:min-h-[80vh] lg:pt-26 lg:pb-18 xl:max-h-[800px]">
          <div className="container-px mx-auto w-full max-w-7xl">
@@ -70,7 +78,7 @@ export default function CameraFeature() {
 
                   <div className="pt-2">
                      <Link
-                        href="/product/iphone-17-pro/camera"
+                        href={productHref}
                         className="group flex w-fit items-center gap-3 rounded-full bg-background px-6 py-3 text-sm font-bold text-foreground transition-transform duration-500 hover:-translate-y-1 hover:shadow-[0_0_40px_hsl(var(--background)/0.15)]"
                      >
                         Explore Camera

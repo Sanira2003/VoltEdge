@@ -46,7 +46,9 @@ export default async function CategoryGrid() {
    const categories = await categoryApi.getAll().catch(() => []);
 
    const getCategoryHref = (name: string) => {
-      const cat = categories.find((c) => c.name.toLowerCase() === name.toLowerCase());
+      const cat = categories.find(
+         (c) => c.name.toLowerCase() === name.toLowerCase()
+      );
       if (cat) {
          return `/products?category=${cat.id}`;
       }
@@ -84,23 +86,23 @@ export default async function CategoryGrid() {
                />
 
                <CategoryCard
-                  href={getCategoryHref('Audio')}
-                  title="Audio"
-                  imageSrc="/cat_audio.jpg"
+                  href={getCategoryHref('Laptops')}
+                  title="Laptops"
+                  imageSrc="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=1200&auto=format&fit=crop"
                   className="col-span-1 h-[250px] md:col-span-1 md:row-span-2 md:h-full lg:col-span-2 lg:row-span-1 lg:h-full"
                />
 
                <CategoryCard
-                  href={getCategoryHref('Cases')}
-                  title="Cases"
-                  imageSrc="/cat_case.jpg"
+                  href={getCategoryHref('Wearables')}
+                  title="Wearables"
+                  imageSrc="https://images.unsplash.com/photo-1579586337278-3befd40fd17a?q=80&w=1200&auto=format&fit=crop"
                   className="col-span-1 h-[250px] md:col-span-1 md:row-span-1 lg:col-span-1 lg:row-span-1 lg:h-full"
                />
 
                <CategoryCard
-                  href={getCategoryHref('Chargers')}
-                  title="Chargers"
-                  imageSrc="/cat_charger.jpg"
+                  href={getCategoryHref('Headphones')}
+                  title="Headphones"
+                  imageSrc="https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?q=80&w=1200&auto=format&fit=crop"
                   className="col-span-1 h-[250px] md:col-span-1 md:row-span-1 lg:col-span-1 lg:row-span-1 lg:h-full"
                />
             </div>

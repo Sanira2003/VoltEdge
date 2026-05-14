@@ -59,28 +59,28 @@ const footerLinks = [
    {
       title: 'Shop',
       links: [
-         { name: 'Smartphones', href: '/smartphones' },
-         { name: 'Audio', href: '/audio' },
-         { name: 'Accessories', href: '/accessories' },
-         { name: 'Deals', href: '/deals' },
+         { name: 'Smartphones', href: '/products?search=Smartphones' },
+         { name: 'Laptops', href: '/products?search=Laptops' },
+         { name: 'Wearables', href: '/products?search=Wearables' },
+         { name: 'All Products', href: '/products' },
       ],
    },
    {
       title: 'Support',
       links: [
-         { name: 'Help Center', href: '/help' },
-         { name: 'Track Order', href: '/track' },
-         { name: 'Shipping', href: '/shipping' },
-         { name: 'Returns', href: '/returns' },
+         { name: 'Help Center', href: '#' },
+         { name: 'Track Order', href: '/orders' },
+         { name: 'Shipping & Delivery', href: '#' },
+         { name: 'Returns & Exchanges', href: '#' },
       ],
    },
    {
       title: 'Company',
       links: [
-         { name: 'About Us', href: '/about' },
-         { name: 'Careers', href: '/careers' },
-         { name: 'Privacy', href: '/privacy' },
-         { name: 'Terms', href: '/terms' },
+         { name: 'About VoltEdge', href: '#' },
+         { name: 'Careers', href: '#' },
+         { name: 'Privacy Policy', href: '#' },
+         { name: 'Terms of Service', href: '#' },
       ],
    },
 ];

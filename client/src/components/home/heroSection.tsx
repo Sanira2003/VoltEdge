@@ -5,7 +5,11 @@ import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 
-export default function HeroSection() {
+export default function HeroSection({
+   iphone17ProId,
+}: {
+   iphone17ProId?: string;
+}) {
    const [mounted, setMounted] = useState(false);
    const containerRef = useRef<HTMLElement>(null);
 
@@ -34,6 +38,10 @@ export default function HeroSection() {
          </section>
       );
    }
+
+   const productHref = iphone17ProId
+      ? `/products/${iphone17ProId}`
+      : '/products';
 
    return (
       <section
@@ -92,7 +100,7 @@ export default function HeroSection() {
                      }}
                   >
                      <Link
-                        href="/product/iphone-17-pro"
+                        href={productHref}
                         className="group hover-lift flex items-center gap-2 rounded-full bg-foreground px-7 py-2.5 text-sm font-black text-background shadow-[0_0_40px_hsl(var(--foreground)/0.15)] transition-all hover:bg-noir hover:shadow-[0_0_60px_hsl(var(--foreground)/0.25)]"
                      >
                         BUY NOW

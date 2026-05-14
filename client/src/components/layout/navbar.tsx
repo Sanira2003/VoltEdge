@@ -40,11 +40,11 @@ export default function Navbar() {
       { name: 'Products', href: '/products' },
       {
          name: 'Smartphones',
-         href: '/products?category=69fcc56bd2effd25a1411d4e',
+         href: '/products?search=Smartphones',
       },
       {
-         name: 'Accessories',
-         href: '/products?category=69fcc56bd2effd25a1411d4f',
+         name: 'Laptops',
+         href: '/products?search=Laptops',
       },
    ];
 
