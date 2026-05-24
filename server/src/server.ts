@@ -27,7 +27,10 @@ app.use(express.json());
 app.use(cookieParser());
 app.use((req, res, next) => {
    const origin = req.headers.origin;
-   if (origin === 'http://localhost:3000' || origin === 'http://127.0.0.1:3000') {
+   if (
+      origin === 'http://localhost:3000' ||
+      origin === 'http://127.0.0.1:3000'
+   ) {
       res.header('Access-Control-Allow-Origin', origin);
    } else {
       res.header('Access-Control-Allow-Origin', ENV.FRONTEND_URL);
@@ -64,3 +67,5 @@ app.use(globalExceptionHandler);
 app.listen(ENV.PORT, () => {
    console.log(`Server is running on http://localhost:${ENV.PORT}`);
 });
+
+export default app;
