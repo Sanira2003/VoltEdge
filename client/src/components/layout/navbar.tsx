@@ -121,6 +121,7 @@ export default function Navbar() {
    };
 
    return (
+      <>
       <div className="fixed top-0 z-50 flex w-full justify-center px-4 pt-4 transition-all duration-500 pointer-events-none">
          <header
             className={`pointer-events-auto relative w-full transition-[max-width,border-radius,background,padding,box-shadow] duration-500 ease-(--ease-spring) ${
@@ -505,20 +506,20 @@ export default function Navbar() {
                      </div>
                   </div>
                </div>
-            </div>
-            <ConfirmDialog
-               isOpen={isLogoutConfirmOpen}
-               onClose={() => setIsLogoutConfirmOpen(false)}
-               onConfirm={() => {
-                  logout();
-                  setIsLogoutConfirmOpen(false);
-               }}
-               title="Logout"
-               message="Are you sure you want to log out of your account?"
-               confirmText="Yes, Logout"
-               type="danger"
-            />
          </header>
       </div>
+      <ConfirmDialog
+         isOpen={isLogoutConfirmOpen}
+         onClose={() => setIsLogoutConfirmOpen(false)}
+         onConfirm={() => {
+            logout();
+            setIsLogoutConfirmOpen(false);
+         }}
+         title="Logout"
+         message="Are you sure you want to log out of your account?"
+         confirmText="Yes, Logout"
+         type="danger"
+      />
+      </>
    );
 }

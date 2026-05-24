@@ -22,7 +22,7 @@ type LoginInput = Pick<RegisterInput, 'email' | 'password'>;
 const COOKIE_OPTIONS = {
    httpOnly: true,
    secure: ENV.NODE_ENV === 'production',
-   sameSite: 'lax' as const,
+   sameSite: (ENV.NODE_ENV === 'production' ? 'none' : 'lax') as 'none' | 'lax',
    maxAge: 30 * 24 * 60 * 60 * 1000,
 };
 
