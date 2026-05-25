@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { productApi, categoryApi, brandApi } from '@/lib/api-client';
 import type { Product, Category, Brand } from '@/types';
 import ProductCard from '@/components/ui/card';
@@ -18,7 +18,7 @@ import {
    Clock,
    Filter,
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import CustomSelect from '@/components/ui/CustomSelect';
 
 const SORT_OPTIONS = [
@@ -46,25 +46,64 @@ const SPEC_FILTERS = [
    { label: 'Color', options: ['Space Gray', 'Silver', 'Black', 'Blue'] },
 ];
 
-export default function ProductsPage({
-   searchParams,
-}: {
-   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-   const router = useRouter();
-   const resolvedSearchParams = use(searchParams);
+interface SidebarSectionProps {
+   title: string;
+   isOpen: boolean;
+   onToggle: () => void;
+   children: React.ReactNode;
+}
 
-   const currentCategory = resolvedSearchParams.category as string;
-   const currentBrand = resolvedSearchParams.brand as string;
-   const currentSearch = resolvedSearchParams.search as string;
-   const currentSort = (resolvedSearchParams.sort as string) || '-createdAt';
-   const currentMinPrice = resolvedSearchParams.minPrice as string;
-   const currentMaxPrice = resolvedSearchParams.maxPrice as string;
-   const currentPage = parseInt(resolvedSearchParams.page as string) || 1;
-   const currentAvailability = resolvedSearchParams.availability as string;
-   const currentStatus = resolvedSearchParams.status as string;
-   const currentNewArrivals = resolvedSearchParams.newArrivals === 'true';
-   const currentSpecs = (resolvedSearchParams.specs as string) || '';
+const SidebarSection = ({
+   title,
+   isOpen,
+   onToggle,
+   children,
+}: SidebarSectionProps) => (
+   <div className="border-b border-border/30 pb-6 mb-6 last:border-0">
+      <button
+         onClick={onToggle}
+         className="flex w-full items-center justify-between py-2 text-left group"
+      >
+         <h3 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground group-hover:text-foreground transition-colors">
+            {title}
+         </h3>
+         <motion.div
+            animate={{ rotate: isOpen ? 180 : 0 }}
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+         >
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+         </motion.div>
+      </button>
+      <AnimatePresence initial={false}>
+         {isOpen && (
+            <motion.div
+               initial={{ height: 0, opacity: 0 }}
+               animate={{ height: 'auto', opacity: 1 }}
+               exit={{ height: 0, opacity: 0 }}
+               className="overflow-hidden"
+            >
+               <div className="pt-4 space-y-1.5">{children}</div>
+            </motion.div>
+         )}
+      </AnimatePresence>
+   </div>
+);
+
+function ProductsContent() {
+   const router = useRouter();
+   const searchParams = useSearchParams();
+
+   const currentCategory = searchParams.get('category') || '';
+   const currentBrand = searchParams.get('brand') || '';
+   const currentSearch = searchParams.get('search') || '';
+   const currentSort = searchParams.get('sort') || '-createdAt';
+   const currentMinPrice = searchParams.get('minPrice') || '';
+   const currentMaxPrice = searchParams.get('maxPrice') || '';
+   const currentPage = parseInt(searchParams.get('page') || '1') || 1;
+   const currentAvailability = searchParams.get('availability') || '';
+   const currentStatus = searchParams.get('status') || '';
+   const currentNewArrivals = searchParams.get('newArrivals') === 'true';
+   const currentSpecs = searchParams.get('specs') || '';
 
    const [products, setProducts] = useState<Product[]>([]);
    const [categories, setCategories] = useState<Category[]>([]);
@@ -91,6 +130,11 @@ export default function ProductsPage({
 
    const [minPriceInput, setMinPriceInput] = useState(currentMinPrice || '');
    const [maxPriceInput, setMaxPriceInput] = useState(currentMaxPrice || '');
+
+   useEffect(() => {
+      setMinPriceInput(currentMinPrice);
+      setMaxPriceInput(currentMaxPrice);
+   }, [currentMinPrice, currentMaxPrice]);
 
    useEffect(() => {
       const fetchData = async () => {
@@ -155,7 +199,7 @@ export default function ProductsPage({
       key: string,
       value: string | number | boolean | null
    ) => {
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(searchParams.toString());
       if (value !== null && value !== '' && value !== false) {
          params.set(key, String(value));
       } else {
@@ -167,7 +211,7 @@ export default function ProductsPage({
    };
 
    const toggleSpecFilter = (label: string, value: string) => {
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(searchParams.toString());
       const currentSpecsList = currentSpecs ? currentSpecs.split(',') : [];
       const specString = `${label}:${value}`;
 
@@ -188,7 +232,7 @@ export default function ProductsPage({
    };
 
    const applyPriceRange = () => {
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(searchParams.toString());
       if (minPriceInput) params.set('minPrice', minPriceInput);
       else params.delete('minPrice');
       if (maxPriceInput) params.set('maxPrice', maxPriceInput);
@@ -202,45 +246,6 @@ export default function ProductsPage({
       setMaxPriceInput('');
       router.push('/products');
    };
-
-   const SidebarSection = ({
-      title,
-      id,
-      children,
-   }: {
-      title: string;
-      id: string;
-      children: React.ReactNode;
-   }) => (
-      <div className="border-b border-border/30 pb-6 mb-6 last:border-0">
-         <button
-            onClick={() => toggleSection(id)}
-            className="flex w-full items-center justify-between py-2 text-left group"
-         >
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground group-hover:text-foreground transition-colors">
-               {title}
-            </h3>
-            <motion.div
-               animate={{ rotate: openSections[id] ? 180 : 0 }}
-               transition={{ duration: 0.3, ease: 'easeInOut' }}
-            >
-               <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            </motion.div>
-         </button>
-         <AnimatePresence initial={false}>
-            {openSections[id] && (
-               <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="overflow-hidden"
-               >
-                  <div className="pt-4 space-y-1.5">{children}</div>
-               </motion.div>
-            )}
-         </AnimatePresence>
-      </div>
-   );
 
    return (
       <div className="min-h-screen bg-background pt-24 pb-20">
@@ -315,7 +320,11 @@ export default function ProductsPage({
                      Reset All Filters
                   </button>
 
-                  <SidebarSection title="Category" id="category">
+                  <SidebarSection
+                     title="Category"
+                     isOpen={openSections.category}
+                     onToggle={() => toggleSection('category')}
+                  >
                      <button
                         onClick={() => updateFilter('category', null)}
                         className={`flex w-full items-center justify-between rounded-xl px-4 py-2 text-sm font-bold transition-all ${
@@ -341,7 +350,11 @@ export default function ProductsPage({
                      ))}
                   </SidebarSection>
 
-                  <SidebarSection title="Price Range" id="price">
+                  <SidebarSection
+                     title="Price Range"
+                     isOpen={openSections.price}
+                     onToggle={() => toggleSection('price')}
+                  >
                      <div className="flex flex-col gap-4 px-2">
                         <div className="flex items-center gap-2">
                            <div className="relative flex-1">
@@ -382,7 +395,11 @@ export default function ProductsPage({
                      </div>
                   </SidebarSection>
 
-                  <SidebarSection title="Availability" id="availability">
+                  <SidebarSection
+                     title="Availability"
+                     isOpen={openSections.availability}
+                     onToggle={() => toggleSection('availability')}
+                  >
                      <div className="flex flex-wrap gap-1.5 px-2">
                         {[
                            { label: 'In Stock', value: 'in-stock' },
@@ -410,7 +427,11 @@ export default function ProductsPage({
                      </div>
                   </SidebarSection>
 
-                  <SidebarSection title="Tech Specs" id="specs">
+                  <SidebarSection
+                     title="Tech Specs"
+                     isOpen={openSections.specs}
+                     onToggle={() => toggleSection('specs')}
+                  >
                      <div className="space-y-6 px-2">
                         {SPEC_FILTERS.map((spec) => (
                            <div key={spec.label}>
@@ -444,7 +465,11 @@ export default function ProductsPage({
                      </div>
                   </SidebarSection>
 
-                  <SidebarSection title="Brand" id="brand">
+                  <SidebarSection
+                     title="Brand"
+                     isOpen={openSections.brand}
+                     onToggle={() => toggleSection('brand')}
+                  >
                      <div className="flex flex-col gap-1.5">
                         {brands.map((brand) => (
                            <button
@@ -752,5 +777,24 @@ export default function ProductsPage({
             )}
          </AnimatePresence>
       </div>
+   );
+}
+
+export default function ProductsPage() {
+   return (
+      <Suspense
+         fallback={
+            <div className="min-h-screen bg-background pt-24 pb-20 flex items-center justify-center">
+               <div className="text-center space-y-4">
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto"></div>
+                  <p className="text-muted-foreground font-medium">
+                     Loading precision catalog...
+                  </p>
+               </div>
+            </div>
+         }
+      >
+         <ProductsContent />
+      </Suspense>
    );
 }
