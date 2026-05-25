@@ -33,6 +33,7 @@ export default function AdminProductsPage() {
    const [selectedCategory, setSelectedCategory] = useState('');
    const [selectedBrand, setSelectedBrand] = useState('');
    const [page, setPage] = useState(1);
+   const [isInitialized, setIsInitialized] = useState(false);
 
    const [categories, setCategories] = useState<Category[]>([]);
    const [brands, setBrands] = useState<Brand[]>([]);
@@ -77,14 +78,31 @@ export default function AdminProductsPage() {
 
    useEffect(() => {
       fetchInitialData();
+
+      // Initialize state from session storage
+      setSearchTerm(sessionStorage.getItem('adminProductsSearch') || '');
+      setSelectedCategory(
+         sessionStorage.getItem('adminProductsCategory') || ''
+      );
+      setSelectedBrand(sessionStorage.getItem('adminProductsBrand') || '');
+      setPage(Number(sessionStorage.getItem('adminProductsPage')) || 1);
+      setIsInitialized(true);
    }, []);
 
    useEffect(() => {
+      if (!isInitialized) return;
+
+      // Persist to session storage
+      sessionStorage.setItem('adminProductsSearch', searchTerm);
+      sessionStorage.setItem('adminProductsCategory', selectedCategory);
+      sessionStorage.setItem('adminProductsBrand', selectedBrand);
+      sessionStorage.setItem('adminProductsPage', page.toString());
+
       const timeoutId = setTimeout(() => {
          fetchProducts();
       }, 300);
       return () => clearTimeout(timeoutId);
-   }, [searchTerm, selectedCategory, selectedBrand, page]);
+   }, [searchTerm, selectedCategory, selectedBrand, page, isInitialized]);
 
    const handleResetFilters = () => {
       setSearchTerm('');
@@ -155,12 +173,18 @@ export default function AdminProductsPage() {
                      type="text"
                      placeholder="Search by product name..."
                      value={searchTerm}
-                     onChange={(e) => setSearchTerm(e.target.value)}
+                     onChange={(e) => {
+                        setSearchTerm(e.target.value);
+                        setPage(1);
+                     }}
                      className="w-full rounded-2xl border border-slate-100 bg-white py-3.5 pl-12 pr-4 text-sm font-medium outline-none shadow-sm transition-all focus:border-accent focus:ring-4 focus:ring-accent/10"
                   />
                   {searchTerm && (
                      <button
-                        onClick={() => setSearchTerm('')}
+                        onClick={() => {
+                           setSearchTerm('');
+                           setPage(1);
+                        }}
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                      >
                         <X className="h-4 w-4" />
@@ -195,7 +219,7 @@ export default function AdminProductsPage() {
                      initial={{ height: 0, opacity: 0 }}
                      animate={{ height: 'auto', opacity: 1 }}
                      exit={{ height: 0, opacity: 0 }}
-                     className=""
+                     className="relative z-30 overflow-visible"
                   >
                      <div className="grid grid-cols-1 gap-6 rounded-3xl bg-white border border-slate-100 p-8 sm:grid-cols-2 lg:grid-cols-3 shadow-sm">
                         <CustomSelect
@@ -206,7 +230,10 @@ export default function AdminProductsPage() {
                               name: cat.name,
                            }))}
                            value={selectedCategory}
-                           onChange={setSelectedCategory}
+                           onChange={(val) => {
+                              setSelectedCategory(val);
+                              setPage(1);
+                           }}
                         />
 
                         <CustomSelect
@@ -217,7 +244,10 @@ export default function AdminProductsPage() {
                               name: brand.name,
                            }))}
                            value={selectedBrand}
-                           onChange={setSelectedBrand}
+                           onChange={(val) => {
+                              setSelectedBrand(val);
+                              setPage(1);
+                           }}
                         />
                      </div>
                   </motion.div>

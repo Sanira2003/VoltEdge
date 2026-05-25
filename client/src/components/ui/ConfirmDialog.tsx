@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, X, Trash2, Info } from 'lucide-react';
+import { X, Trash2, Info } from 'lucide-react';
 
 interface ConfirmDialogProps {
    isOpen: boolean;
@@ -27,7 +28,13 @@ export default function ConfirmDialog({
    type = 'danger',
    isLoading = false,
 }: ConfirmDialogProps) {
-   return (
+   const [mounted, setMounted] = useState(false);
+
+   useEffect(() => {
+      setMounted(true);
+   }, []);
+
+   const content = (
       <AnimatePresence>
          {isOpen && (
             <div className="fixed inset-0 z-[9999] overflow-y-auto">
@@ -120,4 +127,6 @@ export default function ConfirmDialog({
          )}
       </AnimatePresence>
    );
+
+   return mounted ? createPortal(content, document.body) : null;
 }
